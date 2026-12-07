@@ -1,0 +1,11 @@
+[Unit]
+Description=Roda o fila-collect a cada 30 segundos
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=30s
+AccuracySec=1s
+Unit=fila-collect.service
+
+[Install]
+WantedBy=timers.target

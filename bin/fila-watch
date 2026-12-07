@@ -1,0 +1,21 @@
+#!/bin/sh
+# Atualiza o retrato e roda o watchdog com aviso de desktop.
+self=$0
+case "$self" in
+  */*) ;;
+  *) self=$(command -v -- "$self" || echo "$self") ;;
+esac
+self=$(readlink -f -- "$self")
+dir=$(dirname -- "$self")/..
+node_path=$(command -v node)
+if [ -n "$node_path" ]; then
+  "$node_path" "$dir/src/collect.ts" >/dev/null 2>&1 || true
+fi
+if [ -x "$dir/fila" ]; then
+  exec "$dir/fila" watch --notify
+fi
+if [ -n "$node_path" ]; then
+  exec "$node_path" "$dir/src/main.ts" watch --notify
+fi
+printf 'fila-watch: node nao encontrado e binario ausente\n' >&2
+exit 2

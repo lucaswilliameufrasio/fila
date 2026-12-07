@@ -1,0 +1,11 @@
+[Unit]
+Description=Roda o fila-watch a cada 5 minutos
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=5min
+AccuracySec=10s
+Unit=fila-watch.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,8 @@
+[Unit]
+Description=Confere automacoes do OpenCode e avisa quando ha problema
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/projects/fila
+Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/fila-watch

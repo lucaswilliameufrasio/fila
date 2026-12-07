@@ -1,0 +1,6 @@
+[Unit]
+Description=Grava o retrato das automações do OpenCode para o fila
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env node %h/projects/fila/src/collect.ts

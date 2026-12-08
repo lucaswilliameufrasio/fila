@@ -14,6 +14,27 @@ import {
 } from "./notify.ts"
 import { findProblems, formatProblems, hasProblems, problemsSignature, shouldNotify } from "./watch.ts"
 
+const VERSION = "0.1.0"
+
+const HELP = `fila — automações do OpenCode
+
+uso:
+  fila                            abre a TUI
+  fila watch [--json] [--notify]  confere as automações e sai com 0 (ok) ou 1
+  fila mcp                        servidor MCP (stdio, somente leitura)
+  fila --version                  mostra a versão
+  fila --help                     mostra esta ajuda`
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(HELP)
+  process.exit(0)
+}
+
+if (process.argv.includes("--version") || process.argv.includes("-v")) {
+  console.log(`fila ${VERSION}`)
+  process.exit(0)
+}
+
 const paths = defaultPaths()
 const load = fileLoader(paths.snapshot)
 

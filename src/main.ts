@@ -14,7 +14,7 @@ import {
 } from "./notify.ts"
 import { findProblems, formatProblems, hasProblems, problemsSignature, shouldNotify } from "./watch.ts"
 
-const VERSION = "0.1.0"
+import { VERSION } from "./version.ts"
 
 const HELP = `fila — automações do OpenCode
 

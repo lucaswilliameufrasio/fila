@@ -1,6 +1,6 @@
 {
   "name": "fila",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "TUI para acompanhar as automacoes do OpenCode",
@@ -12,7 +12,10 @@
     "dev": "node src/main.ts",
     "build": "scriptc build src/main.ts -o fila",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/model.test.ts test/app.test.ts test/watch.test.ts"
+    "test": "node --test test/model.test.ts test/app.test.ts test/watch.test.ts",
+    "version:sync": "node scripts/version.mjs",
+    "prebuild": "node scripts/version.mjs",
+    "pretypecheck": "node scripts/version.mjs"
   },
   "dependencies": {
     "tui": "^0.2.1"

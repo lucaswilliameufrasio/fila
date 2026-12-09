@@ -22,6 +22,7 @@ const HELP = `fila — automações do OpenCode
 
 uso:
   fila                            abre a TUI
+  fila collect                    lê o banco do OpenCode e regrava o retrato
   fila pause|resume|run <id>      pausa, retoma ou roda uma automação agora
   fila watch [--json] [--notify]  confere as automações e sai com 0 (ok) ou 1
   fila mcp                        servidor MCP (stdio, somente leitura)
@@ -72,6 +73,21 @@ function isActionKind(value: string | undefined): value is ActionKind {
   return value === "pause" || value === "resume" || value === "run"
 }
 
+function runCollect(): number {
+  try {
+    const snapshot = collect()
+    const counts = { active: 0, paused: 0, done: 0 }
+    for (const automation of snapshot.automations) counts[automation.status]++
+    console.log(
+      `fila: ${snapshot.automations.length} automações (${counts.active} ativas, ${counts.paused} pausadas, ${counts.done} concluídas) em ${paths.snapshot}`,
+    )
+    return 0
+  } catch (error) {
+    console.error(`fila collect: ${(error as Error).message}`)
+    return 1
+  }
+}
+
 async function runAction(kind: ActionKind): Promise<number> {
   const id = process.argv[3]
   if (id === undefined || id.trim() === "") {
@@ -101,6 +117,8 @@ const command = process.argv[2]
 
 if (command === "mcp") {
   serveMcp("fila", "0.1.0", filaTools(load))
+} else if (command === "collect") {
+  process.exitCode = runCollect()
 } else if (command === "watch") {
   runWatch().then(
     (code) => {

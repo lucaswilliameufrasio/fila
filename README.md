@@ -37,6 +37,9 @@ npm run build        # gera o binário nativo ./fila (precisa de clang)
 npm test             # testes da lógica e da tela (headless)
 ```
 
+O binário também grava o retrato: `fila collect`. A TUI usa o mesmo
+caminho no popup do Herdr.
+
 Teclas: `↑↓` escolhe, `enter` abre os detalhes, `/` filtra, `esc` volta ou
 limpa o filtro, `ctrl+t` pausa/retoma, `ctrl+o` roda agora, `r` relê o
 retrato, `ctrl+c` sai. As ações pedem confirmação (`enter`) e podem ser

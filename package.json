@@ -12,7 +12,7 @@
     "dev": "node src/main.ts",
     "build": "scriptc build src/main.ts -o fila",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/model.test.ts test/app.test.ts test/watch.test.ts",
+    "test": "node --test test/model.test.ts test/app.test.ts test/watch.test.ts test/action.test.ts test/collect.test.ts test/collect-command.test.ts test/bin.test.ts test/systemd.test.ts",
     "version:sync": "node scripts/version.mjs",
     "prebuild": "node scripts/version.mjs",
     "pretypecheck": "node scripts/version.mjs"

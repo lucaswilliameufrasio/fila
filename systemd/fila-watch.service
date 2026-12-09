@@ -5,4 +5,6 @@ Description=Confere automacoes do OpenCode e avisa quando ha problema
 Type=oneshot
 WorkingDirectory=%h/projects/fila
 Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# `fila watch` sai com 1 quando encontra problema: é o resultado esperado.
+SuccessExitStatus=1
 ExecStart=%h/.local/bin/fila-watch

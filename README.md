@@ -37,6 +37,9 @@ npm run build        # gera o binário nativo ./fila (precisa de clang)
 npm test             # testes da lógica e da tela (headless)
 ```
 
+O binário também grava o retrato: `fila collect`. A TUI usa o mesmo
+caminho no popup do Herdr.
+
 Teclas: `↑↓` escolhe, `enter` abre os detalhes, `/` filtra, `esc` volta ou
 limpa o filtro, `ctrl+t` pausa/retoma, `ctrl+o` roda agora, `r` relê o
 retrato, `ctrl+c` sai. As ações pedem confirmação (`enter`) e podem ser
@@ -216,4 +219,5 @@ Rode `npm run collect` quando quiser, ou use cron:
 - O schema da tabela `automation` é interno do OpenCode e pode mudar. Se a
   tabela sumir ou mudar de forma, o `collect` falha com mensagem clara e a TUI
   continua mostrando o último retrato bom.
-- Somente leitura: `fila` não pausa, retoma nem dispara automações.
+- A TUI e o MCP são somente leitura; só `fila pause|resume|run <id>` altera
+  automações, pela API do OpenCode, e o retrato é regravado depois.

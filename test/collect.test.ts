@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs"
+import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
@@ -24,6 +24,32 @@ test("grava o retrato e não deixa temporário para trás", () => {
     writeAtomic(target, '{"schema":1}\n')
     assert.equal(readFileSync(target, "utf8"), '{"schema":1}\n')
     assert.deepEqual(readdirSync(dir), ["snapshot.json"])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("retrato e diretório ficam privados, mesmo com umask 022", () => {
+  const dir = tempDir()
+  try {
+    const target = join(dir, "fila", "snapshot.json")
+    writeAtomic(target, "{}\n")
+    assert.equal(statSync(target).mode & 0o777, 0o600)
+    assert.equal(statSync(join(dir, "fila")).mode & 0o777, 0o700)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("retrato existente com permissão larga é substituído por um privado", () => {
+  const dir = tempDir()
+  try {
+    const target = join(dir, "snapshot.json")
+    writeAtomic(target, "um\n")
+    chmodSync(target, 0o644)
+    writeAtomic(target, "dois\n")
+    assert.equal(readFileSync(target, "utf8"), "dois\n")
+    assert.equal(statSync(target).mode & 0o777, 0o600)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

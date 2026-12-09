@@ -127,10 +127,10 @@ export function temporaryPath(path: string): string {
 }
 
 export function writeAtomic(path: string, content: string): void {
-  mkdirSync(dirname(path), { recursive: true })
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
   const temporary = temporaryPath(path)
   try {
-    writeFileSync(temporary, content)
+    writeFileSync(temporary, content, { mode: 0o600 })
     renameSync(temporary, path)
   } catch (error) {
     try {

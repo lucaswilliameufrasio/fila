@@ -86,6 +86,38 @@ test("o filtro esconde o que não casa", () => {
   assert.doesNotMatch(screen, /Fila de PRs/)
 })
 
+test("escape no filtro limpa a busca e volta à lista completa", () => {
+  const app = appWith(() =>
+    snapshot(automation(), automation({ id: "aut_2", name: "Anomalias" })),
+  )
+  app.settle()
+  app.press("/")
+  app.settle()
+  app.type("anom")
+  app.press("escape")
+  app.settle()
+  const screen = app.screen().join("\n")
+  assert.match(screen, /Anomalias/)
+  assert.match(screen, /Fila de PRs/)
+  assert.doesNotMatch(screen, /filtro:/)
+})
+
+test("escape na lista remove um filtro já aplicado", () => {
+  const app = appWith(() =>
+    snapshot(automation(), automation({ id: "aut_2", name: "Anomalias" })),
+  )
+  app.settle()
+  app.press("/")
+  app.settle()
+  app.type("anom")
+  app.press("enter")
+  app.settle()
+  assert.doesNotMatch(app.screen().join("\n"), /Fila de PRs/)
+  app.press("escape")
+  app.settle()
+  assert.match(app.screen().join("\n"), /Fila de PRs/)
+})
+
 test("sem retrato, explica o que fazer em vez de quebrar", () => {
   const app = appWith(() => {
     throw new Error("nenhum retrato em /tmp/x; rode `npm run collect`")

@@ -476,6 +476,7 @@ export function createFila(options: FilaOptions): AppOptions {
 
       if (mode === "filter") {
         if (matchesShortcut(key, "escape")) {
+          query = ""
           mode = "list"
           return true
         }
@@ -491,6 +492,10 @@ export function createFila(options: FilaOptions): AppOptions {
 
       if (matchesShortcut(key, "q")) {
         onQuit()
+        return true
+      }
+      if (matchesShortcut(key, "escape") && query !== "") {
+        query = ""
         return true
       }
       if (matchesShortcut(key, "ctrl+t")) {

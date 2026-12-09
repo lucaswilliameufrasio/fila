@@ -2,7 +2,8 @@
  * Lê a tabela `automation` do OpenCode e grava um retrato em JSON.
  * Roda no Node (usa `node:sqlite`); a TUI só lê o arquivo.
  */
-import { mkdirSync, renameSync, writeFileSync } from "node:fs"
+import { randomUUID } from "node:crypto"
+import { mkdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 
@@ -120,11 +121,25 @@ export function buildSnapshot(database: string, now: number): Snapshot {
   }
 }
 
-function writeAtomic(path: string, content: string): void {
+/** Temporário exclusivo por execução; nunca colide com outro coletor. */
+export function temporaryPath(path: string): string {
+  return `${path}.${process.pid}.${randomUUID()}.tmp`
+}
+
+export function writeAtomic(path: string, content: string): void {
   mkdirSync(dirname(path), { recursive: true })
-  const temporary = `${path}.tmp`
-  writeFileSync(temporary, content)
-  renameSync(temporary, path)
+  const temporary = temporaryPath(path)
+  try {
+    writeFileSync(temporary, content)
+    renameSync(temporary, path)
+  } catch (error) {
+    try {
+      unlinkSync(temporary)
+    } catch {
+      // já foi renomeado ou nem chegou a existir
+    }
+    throw error
+  }
 }
 
 export function collect(now: number = Date.now()): Snapshot {

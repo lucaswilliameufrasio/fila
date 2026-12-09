@@ -216,4 +216,5 @@ Rode `npm run collect` quando quiser, ou use cron:
 - O schema da tabela `automation` é interno do OpenCode e pode mudar. Se a
   tabela sumir ou mudar de forma, o `collect` falha com mensagem clara e a TUI
   continua mostrando o último retrato bom.
-- Somente leitura: `fila` não pausa, retoma nem dispara automações.
+- A TUI e o MCP são somente leitura; só `fila pause|resume|run <id>` altera
+  automações, pela API do OpenCode, e o retrato é regravado depois.

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { runApp } from "tui"
 
+import { type ActionKind, apply } from "./action.ts"
 import { createFila } from "./app.ts"
+import { collect } from "./collect.ts"
 import { serveMcp } from "./mcp.ts"
 import { defaultPaths, fileLoader } from "./paths.ts"
 import { filaTools } from "./tools.ts"
@@ -20,6 +22,7 @@ const HELP = `fila — automações do OpenCode
 
 uso:
   fila                            abre a TUI
+  fila pause|resume|run <id>      pausa, retoma ou roda uma automação agora
   fila watch [--json] [--notify]  confere as automações e sai com 0 (ok) ou 1
   fila mcp                        servidor MCP (stdio, somente leitura)
   fila --version                  mostra a versão
@@ -65,6 +68,35 @@ async function runWatch(): Promise<number> {
   return ok ? 0 : 1
 }
 
+function isActionKind(value: string | undefined): value is ActionKind {
+  return value === "pause" || value === "resume" || value === "run"
+}
+
+async function runAction(kind: ActionKind): Promise<number> {
+  const id = process.argv[3]
+  if (id === undefined || id.trim() === "") {
+    console.error(`fila ${kind}: informe o id da automação`)
+    return 2
+  }
+
+  try {
+    await apply(kind, id)
+  } catch (error) {
+    console.error(`fila ${kind}: ${(error as Error).message}`)
+    return 1
+  }
+
+  try {
+    collect()
+  } catch (error) {
+    console.error(`fila ${kind}: ação aplicada, mas o retrato não foi atualizado: ${(error as Error).message}`)
+    return 1
+  }
+
+  console.log(`fila ${kind}: ${id} ok`)
+  return 0
+}
+
 const command = process.argv[2]
 
 if (command === "mcp") {
@@ -76,6 +108,16 @@ if (command === "mcp") {
     },
     (error: unknown) => {
       console.error(`fila watch: ${(error as Error).message}`)
+      process.exitCode = 2
+    },
+  )
+} else if (isActionKind(command)) {
+  runAction(command).then(
+    (code) => {
+      process.exitCode = code
+    },
+    (error: unknown) => {
+      console.error(`fila ${command}: ${(error as Error).message}`)
       process.exitCode = 2
     },
   )
